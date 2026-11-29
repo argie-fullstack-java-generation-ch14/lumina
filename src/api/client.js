@@ -1,4 +1,12 @@
-const BASE_URL = "https://lumina-backend-641dd.containers.snapdeploy.app";
+const ES_ENTORNO_LOCAL =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
+const API_BASE_URL =
+  window.LUMINA_API_URL ||
+  (ES_ENTORNO_LOCAL
+    ? "http://localhost:8080"
+    : "https://lumina-backend-641dd.containers.snapdeploy.app");
 
 async function request(url, options = {}) {
     try {
