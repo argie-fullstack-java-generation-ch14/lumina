@@ -32,14 +32,6 @@ const integrantes = {
     github: "https://github.com/psaraviaq"
   },
 
-  nicole: {
-    nombre: "Nicole Betancourt",
-    rol: "Full Stack Developer",
-    descripcion: "Aprendiendo Full Stack con Java. Me apasionan la música y aprender algo nuevo cada día. Me gusta convertir ideas en código.",
-    foto: "https://res.cloudinary.com/zj7mojiw/image/upload/v1794280795/Retrato_c%C3%A1lido_de_Nicole_con_gafas.png",
-    linkedin: "https://www.linkedin.com/in/nicole-betancourt-alvarez-nba/",
-    github: "https://github.com/NBA-Nicole"
-  }
 };
 
 // ========================================
