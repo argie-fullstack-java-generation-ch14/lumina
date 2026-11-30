@@ -122,20 +122,32 @@ function renderProduct(product) {
 }
 
 async function cargarProductos() {
-	renderLoadingState();
-	try {
-		productosActuales = await obtenerTodas();
-		if (!productList) return;
-		productList.innerHTML = "";
-		if (!productosActuales || productosActuales.length === 0) {
-			renderEmptyState();
-		} else {
-			productosActuales.forEach(renderProduct);
-		}
-	} catch (error) {
-		console.error("Error al obtener productos:", error);
-		renderErrorState(error.message);
-	}
+    // Muestra el esqueleto de carga consistente con el resto del sitio.
+    if (window.LuminaLoader && typeof window.LuminaLoader.mostrar === "function") {
+        window.LuminaLoader.mostrar(productList, "catalogo", {
+            cantidad: 6,
+            mensaje: "Cargando productos…"
+        });
+    }
+
+    try {
+        productosActuales = await obtenerTodas();
+        if (!productList) return;
+        productList.innerHTML = "";
+        if (!productosActuales || productosActuales.length === 0) {
+            renderEmptyState();
+        } else {
+            productosActuales.forEach(renderProduct);
+        }
+    } catch (error) {
+        console.error("Error al obtener productos:", error);
+        renderErrorState(error.message);
+    } finally {
+        // Los productos ya están pintados (o el estado vacío/error): retiramos el loader.
+        if (window.LuminaLoader && typeof window.LuminaLoader.ocultar === "function") {
+            window.LuminaLoader.ocultar(productList);
+        }
+    }
 }
 
 window.addEventListener("product-created", async (event) => {

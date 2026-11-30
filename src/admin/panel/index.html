@@ -19,6 +19,7 @@
   <!-- Estilos generales -->
   <link rel="stylesheet" href="../../css/main.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../componentes/loader/loader.css">
 
   <!-- Estilos del panel -->
   <link rel="stylesheet" href="mi-cuenta.css">
@@ -107,7 +108,10 @@
               </div>
             </div>
 
-            <div class="catalog-grid" id="product-list"></div>
+            <div class="catalog-grid" id="product-list"
+                 data-loader="catalogo"
+                 data-loader-count="6"
+                 data-loader-msg="Cargando productos…"></div>
 
           </div>
 
@@ -163,7 +167,11 @@
                 </button>
               </div>
             </div>
-            <div id="favoritos-items-container" class="d-flex flex-column gap-3 cart-items-container"></div>
+            <div id="favoritos-items-container"
+                 class="d-flex flex-column gap-3 cart-items-container"
+                 data-loader="lista"
+                 data-loader-count="3"
+                 data-loader-msg="Reuniendo tus favoritos…"></div>
 
           </div>
 
@@ -186,6 +194,7 @@
   </script>
   <script src="../../js/bootstrap.bundle.min.js"></script>
   <script src="../../js/ui.js"></script>
+  <script src="../../componentes/loader/loader.js"></script>
   <script src="../../js/main.js"></script>
   <script src="../../js/auth.js"></script>
 
