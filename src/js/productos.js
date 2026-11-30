@@ -43,7 +43,7 @@ const PRODUCTOS_JSON_URL = new URL(
 ).href;
 
 // Tiempo máximo de espera para la API antes de activar el fallback (ms).
-const API_TIMEOUT_MS = 10000;
+const API_TIMEOUT_MS = 3000;
 
 /**
  * Retrasa la promesa dada el tiempo indicado sin cancelarla.

@@ -18,14 +18,24 @@ const PRODUCTOS_JSON_URL = new URL(
 
 /**
  * Intenta obtener productos del backend con fallback al JSON estático.
+ * Si la API no responde en 3 segundos, activa el fallback inmediatamente.
  * Si ambos fallan, lanza el último error para que el caller lo maneje.
  */
 async function obtenerProductosConFallback() {
+    const API_TIMEOUT_MS = 3000;
+
+    const apiPromise = obtenerTodas();
+    const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => {
+            reject(new Error(`Tiempo de espera agotado (${API_TIMEOUT_MS} ms)`));
+        }, API_TIMEOUT_MS);
+    });
+
     try {
-        return await obtenerTodas();
+        return await Promise.race([apiPromise, timeoutPromise]);
     } catch (errorApi) {
         console.warn(
-            "Backend no disponible, intentando JSON estático de fallback:",
+            "Backend no disponible o lento, intentando JSON estático de fallback:",
             errorApi.message
         );
         const respuesta = await fetch(PRODUCTOS_JSON_URL);
