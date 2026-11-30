@@ -34,7 +34,7 @@
     }
 
     function estadoVacio() {
-        const catalogoUrl = new URL("../tienda/catalogo/index.html", location.href).href;
+        const catalogoUrl = window.location.origin + "/src/tienda/catalogo/";
         return `
             <article class="card cart-empty p-5 text-center">
                 <i class="fa-solid fa-heart mb-3" aria-hidden="true"></i>
