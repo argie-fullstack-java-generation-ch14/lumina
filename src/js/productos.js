@@ -1,4 +1,38 @@
+// Lumina · Módulo de productos
+// ------------------------------------------------------------
+// Carga los productos desde la API del backend y los expone
+// para el catálogo, detalle, carrito y otros módulos.
+// Reutiliza src/api/services/productos.service.js (Rol B).
+
+import { obtenerTodas } from "../api/services/productos.service.js";
+
 export let productos = [];
+
+try {
+    productos = await obtenerTodas();
+} catch (error) {
+    console.warn("No se pudieron cargar los productos desde el backend:", error);
+    productos = [];
+}
+
+// Fusionar productos creados desde el panel de admin (guardados en localStorage)
+try {
+    const productosCreados = JSON.parse(localStorage.getItem("lumina-productos") || "[]");
+
+    if (Array.isArray(productosCreados) && productosCreados.length > 0) {
+        const maxId = productos.reduce((max, producto) => Math.max(max, Number(producto.id) || 0), 0);
+
+        productosCreados.forEach((producto, index) => {
+            if (!producto.id || productos.some((p) => p.id === producto.id)) {
+                producto.id = maxId + index + 1;
+            }
+        });
+
+        productos.push(...productosCreados);
+    }
+} catch (error) {
+    console.warn("No se pudieron cargar los productos creados desde el admin:", error);
+}
 
 export const CATEGORIAS = [
     { value: "bienestar", label: "Bienestar", clase: "category-bienestar" },
@@ -32,13 +66,26 @@ async function cargarProductos() {
     window.productosCargando = true;
 
     try {
-        const respuesta = await fetch("/src/data/productos.json");
+        productos = await obtenerTodas();
+    } catch (error) {
+        console.error(
+            "Error cargando productos desde la API:",
+            error
+        );
+
+        productos = [];
+        window.productos = productos;
+        window.productosCargando = false;
+
+        window.dispatchEvent(
+            new CustomEvent("productos-listadas")
+        );
 
         if (!respuesta.ok) {
             throw new Error(`Error HTTP: ${respuesta.status}`);
         }
 
-        productos = await respuesta.json();
+    productos = Array.isArray(productos) ? productos : [];
 
         // Fusionar productos creados desde el panel de administración.
         try {
