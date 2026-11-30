@@ -1,38 +1,9 @@
 // Lumina · Módulo de productos
 // ------------------------------------------------------------
-// Carga los productos desde la API del backend y los expone
-// para el catálogo, detalle, carrito y otros módulos.
-// Reutiliza src/api/services/productos.service.js (Rol B).
-
-import { obtenerTodas } from "../api/services/productos.service.js";
+// Carga los productos desde el JSON estático.
+// Los expone para el catálogo, detalle, carrito y otros módulos.
 
 export let productos = [];
-
-try {
-    productos = await obtenerTodas();
-} catch (error) {
-    console.warn("No se pudieron cargar los productos desde el backend:", error);
-    productos = [];
-}
-
-// Fusionar productos creados desde el panel de admin (guardados en localStorage)
-try {
-    const productosCreados = JSON.parse(localStorage.getItem("lumina-productos") || "[]");
-
-    if (Array.isArray(productosCreados) && productosCreados.length > 0) {
-        const maxId = productos.reduce((max, producto) => Math.max(max, Number(producto.id) || 0), 0);
-
-        productosCreados.forEach((producto, index) => {
-            if (!producto.id || productos.some((p) => p.id === producto.id)) {
-                producto.id = maxId + index + 1;
-            }
-        });
-
-        productos.push(...productosCreados);
-    }
-} catch (error) {
-    console.warn("No se pudieron cargar los productos creados desde el admin:", error);
-}
 
 export const CATEGORIAS = [
     { value: "bienestar", label: "Bienestar", clase: "category-bienestar" },
@@ -61,31 +32,26 @@ export function obtenerClaseCategoria(value) {
     return encontrada ? encontrada.clase : "category-default";
 }
 
-// Cargar productos desde el JSON estático.
+// ------------------------------------------------------------
+// Cargar productos desde el JSON estático
+// ------------------------------------------------------------
+
 async function cargarProductos() {
     window.productosCargando = true;
 
     try {
-        productos = await obtenerTodas();
-    } catch (error) {
-        console.error(
-            "Error cargando productos desde la API:",
-            error
-        );
-
-        productos = [];
-        window.productos = productos;
-        window.productosCargando = false;
-
-        window.dispatchEvent(
-            new CustomEvent("productos-listadas")
-        );
+        const urlJSON = new URL("../data/productos.json", import.meta.url);
+        const respuesta = await fetch(urlJSON);
 
         if (!respuesta.ok) {
             throw new Error(`Error HTTP: ${respuesta.status}`);
         }
 
-    productos = Array.isArray(productos) ? productos : [];
+        productos = await respuesta.json();
+
+        if (!Array.isArray(productos)) {
+            productos = [];
+        }
 
         // Fusionar productos creados desde el panel de administración.
         try {
@@ -121,7 +87,7 @@ async function cargarProductos() {
             );
         }
 
-        // Exponer productos y funciones globales utilizadas por otros módulos.
+        // Exponer datos y funciones globales.
         window.productos = productos;
         window.obtenerClaseCategoria = obtenerClaseCategoria;
         window.obtenerLabelCategoria = obtenerLabelCategoria;
@@ -136,7 +102,6 @@ async function cargarProductos() {
         window.productos = productos;
 
     } finally {
-        // Notificar que los productos ya están disponibles.
         window.productosCargando = false;
 
         window.dispatchEvent(
@@ -145,7 +110,7 @@ async function cargarProductos() {
     }
 }
 
-// Exponer funciones globales utilizadas por otros módulos.
+// Exponer funciones globales.
 window.obtenerClaseCategoria = obtenerClaseCategoria;
 window.obtenerLabelCategoria = obtenerLabelCategoria;
 
