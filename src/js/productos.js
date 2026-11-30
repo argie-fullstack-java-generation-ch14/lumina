@@ -3,6 +3,7 @@
 // Carga los productos desde la API del backend y los expone
 // para el catálogo, detalle, carrito y otros módulos.
 // Reutiliza src/api/services/productos.service.js (Rol B).
+// Si la API no responde, hace fallback al JSON estático.
 
 import { obtenerTodas } from "../api/services/productos.service.js";
 
@@ -35,30 +36,39 @@ export function obtenerClaseCategoria(value) {
     return encontrada ? encontrada.clase : "category-default";
 }
 
-// Cargar productos desde el backend.
-async function cargarProductos() {
-    window.productosCargando = true;
+// Ruta del JSON estático de fallback (relativo a src/js/).
+const PRODUCTOS_JSON_URL = new URL(
+    "../data/productos.json",
+    import.meta.url
+).href;
 
-    try {
-        productos = await obtenerTodas();
-    } catch (error) {
-        console.error(
-            "Error cargando productos desde la API:",
-            error
-        );
+// Tiempo máximo de espera para la API antes de activar el fallback (ms).
+const API_TIMEOUT_MS = 3000;
 
-        productos = [];
-        window.productos = productos;
-        window.productosCargando = false;
+/**
+ * Retrasa la promesa dada el tiempo indicado sin cancelarla.
+ * Sirve para activar el fallback si el backend tarda demasiado.
+ */
+function conTimeout(promise, ms) {
+    let timer;
+    const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            reject(new Error(`Tiempo de espera agotado (${ms} ms)`));
+        }, ms);
+    });
 
-        window.dispatchEvent(
-            new CustomEvent("productos-listadas")
-        );
+    return Promise.race([promise, timeoutPromise]).finally(() => {
+        clearTimeout(timer);
+    });
+}
 
-        return;
-    }
-
-    productos = Array.isArray(productos) ? productos : [];
+/**
+ * Lógica común tras obtener productos (ya sea de la API o del fallback).
+ * Normaliza, fusiona productos creados desde el admin, expone globales
+ * y notifica a los módulos dependientes.
+ */
+function finalizarCarga(productosRecibidos) {
+    productos = Array.isArray(productosRecibidos) ? productosRecibidos : [];
 
     // Fusionar productos creados desde el panel de administración.
     try {
@@ -105,6 +115,45 @@ async function cargarProductos() {
     window.dispatchEvent(
         new CustomEvent("productos-listadas")
     );
+}
+
+// Cargar productos desde el backend con fallback al JSON estático.
+async function cargarProductos() {
+    window.productosCargando = true;
+
+    try {
+        productos = await conTimeout(obtenerTodas(), API_TIMEOUT_MS);
+    } catch (error) {
+        console.error(
+            "Error cargando productos desde la API:",
+            error
+        );
+
+        // Fallback: cargar productos desde el JSON estático.
+        try {
+            const respuesta = await fetch(PRODUCTOS_JSON_URL);
+            if (!respuesta.ok) {
+                throw new Error(
+                    `Error ${respuesta.status} al cargar productos estáticos`
+                );
+            }
+            const productosEstaticos = await respuesta.json();
+            console.info(
+                "Productos cargados desde el JSON estático de fallback."
+            );
+            finalizarCarga(productosEstaticos);
+            return;
+        } catch (errorFallback) {
+            console.error(
+                "Error cargando productos estáticos de fallback:",
+                errorFallback
+            );
+            finalizarCarga([]);
+            return;
+        }
+    }
+
+    finalizarCarga(productos);
 }
 
 // Exponer funciones globales utilizadas por otros módulos.

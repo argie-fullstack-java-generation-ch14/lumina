@@ -10,6 +10,44 @@ const productList = document.querySelector("#product-list");
 
 let productosActuales = [];
 
+// Ruta del JSON estático de fallback (relativo a src/admin/panel/productos/).
+const PRODUCTOS_JSON_URL = new URL(
+    "../../../data/productos.json",
+    import.meta.url
+).href;
+
+/**
+ * Intenta obtener productos del backend con fallback al JSON estático.
+ * Si la API no responde en 3 segundos, activa el fallback inmediatamente.
+ * Si ambos fallan, lanza el último error para que el caller lo maneje.
+ */
+async function obtenerProductosConFallback() {
+    const API_TIMEOUT_MS = 3000;
+
+    const apiPromise = obtenerTodas();
+    const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => {
+            reject(new Error(`Tiempo de espera agotado (${API_TIMEOUT_MS} ms)`));
+        }, API_TIMEOUT_MS);
+    });
+
+    try {
+        return await Promise.race([apiPromise, timeoutPromise]);
+    } catch (errorApi) {
+        console.warn(
+            "Backend no disponible o lento, intentando JSON estático de fallback:",
+            errorApi.message
+        );
+        const respuesta = await fetch(PRODUCTOS_JSON_URL);
+        if (!respuesta.ok) {
+            throw new Error(
+                `Error ${respuesta.status} al cargar productos estáticos`
+            );
+        }
+        return await respuesta.json();
+    }
+}
+
 function createTextElement(tagName, className, text) {
 	const element = document.createElement(tagName);
 	element.className = className;
@@ -131,7 +169,7 @@ async function cargarProductos() {
     }
 
     try {
-        productosActuales = await obtenerTodas();
+        productosActuales = await obtenerProductosConFallback();
         if (!productList) return;
         productList.innerHTML = "";
         if (!productosActuales || productosActuales.length === 0) {
