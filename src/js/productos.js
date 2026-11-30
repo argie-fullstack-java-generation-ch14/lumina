@@ -61,7 +61,7 @@ export function obtenerClaseCategoria(value) {
     return encontrada ? encontrada.clase : "category-default";
 }
 
-// Cargar productos desde el backend.
+// Cargar productos desde el JSON estático.
 async function cargarProductos() {
     window.productosCargando = true;
 
@@ -81,56 +81,68 @@ async function cargarProductos() {
             new CustomEvent("productos-listadas")
         );
 
-        return;
-    }
+        if (!respuesta.ok) {
+            throw new Error(`Error HTTP: ${respuesta.status}`);
+        }
 
     productos = Array.isArray(productos) ? productos : [];
 
-    // Fusionar productos creados desde el panel de administración.
-    try {
-        const productosCreados = JSON.parse(
-            localStorage.getItem("lumina-productos") || "[]"
-        );
-
-        if (
-            Array.isArray(productosCreados) &&
-            productosCreados.length > 0
-        ) {
-            const maxId = productos.reduce(
-                (max, producto) =>
-                    Math.max(max, Number(producto.id) || 0),
-                0
+        // Fusionar productos creados desde el panel de administración.
+        try {
+            const productosCreados = JSON.parse(
+                localStorage.getItem("lumina-productos") || "[]"
             );
 
-            productosCreados.forEach((producto, index) => {
-                if (
-                    !producto.id ||
-                    productos.some(p => p.id === producto.id)
-                ) {
-                    producto.id = maxId + index + 1;
-                }
-            });
+            if (
+                Array.isArray(productosCreados) &&
+                productosCreados.length > 0
+            ) {
+                const maxId = productos.reduce(
+                    (max, producto) =>
+                        Math.max(max, Number(producto.id) || 0),
+                    0
+                );
 
-            productos.push(...productosCreados);
+                productosCreados.forEach((producto, index) => {
+                    if (
+                        !producto.id ||
+                        productos.some(p => p.id === producto.id)
+                    ) {
+                        producto.id = maxId + index + 1;
+                    }
+                });
+
+                productos.push(...productosCreados);
+            }
+        } catch (error) {
+            console.warn(
+                "No se pudieron cargar los productos creados desde el admin:",
+                error
+            );
         }
+
+        // Exponer productos y funciones globales utilizadas por otros módulos.
+        window.productos = productos;
+        window.obtenerClaseCategoria = obtenerClaseCategoria;
+        window.obtenerLabelCategoria = obtenerLabelCategoria;
+
     } catch (error) {
-        console.warn(
-            "No se pudieron cargar los productos creados desde el admin:",
+        console.error(
+            "Error cargando productos desde el JSON:",
             error
         );
+
+        productos = [];
+        window.productos = productos;
+
+    } finally {
+        // Notificar que los productos ya están disponibles.
+        window.productosCargando = false;
+
+        window.dispatchEvent(
+            new CustomEvent("productos-listadas")
+        );
     }
-
-    // Exponer productos y funciones globales utilizadas por otros módulos.
-    window.productos = productos;
-    window.obtenerClaseCategoria = obtenerClaseCategoria;
-    window.obtenerLabelCategoria = obtenerLabelCategoria;
-
-    // Notificar que los productos ya están disponibles.
-    window.productosCargando = false;
-
-    window.dispatchEvent(
-        new CustomEvent("productos-listadas")
-    );
 }
 
 // Exponer funciones globales utilizadas por otros módulos.
