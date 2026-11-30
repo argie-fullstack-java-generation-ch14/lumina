@@ -160,6 +160,11 @@ function actualizarCatalogo() {
         return;
     }
 
+    // Mientras la API de productos no responda, dejamos el loader visible.
+    if (window.productosCargando || !Array.isArray(window.productos)) {
+        return;
+    }
+
     const categoriasSeleccionadas = Array.from(
         document.querySelectorAll(
             'input[name="category"]:checked'
@@ -255,6 +260,11 @@ function actualizarCatalogo() {
     if (mensajeVacio) {
         mensajeVacio.hidden =
             productosVisibles.length > 0;
+    }
+
+    // Los productos ya están pintados: retiramos el esqueleto de carga.
+    if (window.LuminaLoader && typeof window.LuminaLoader.ocultar === "function") {
+        window.LuminaLoader.ocultar(contenedor);
     }
 }
 

@@ -14,6 +14,7 @@
 
   <link rel="stylesheet" href="../../css/main.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../componentes/loader/loader.css">
   <link rel="stylesheet" href="../../componentes/favoritos/item-favoritos/item-favoritos.css">
   <link rel="stylesheet" href="../../componentes/carrito/card-promo/card-promo.css">
   <link rel="stylesheet" href="../../componentes/productos-recomendados/productos-recomendados.css">
@@ -46,14 +47,20 @@
            Lista de favoritos. Se llena con template strings
            desde componentes/favoritos/item-favoritos. -->
       <section class="col-lg-8">
-        <div id="favoritos-items-container" class="d-flex flex-column gap-3 cart-items-container"></div>
+        <div id="favoritos-items-container"
+             class="d-flex flex-column gap-3 cart-items-container"
+             data-loader="lista"
+             data-loader-count="3"
+             data-loader-msg="Reuniendo tus favoritos…"></div>
       </section>
 
       <!-- COLUMNA DERECHA
            Card Promo o Card Recicla: js/carrito.js elige una al azar
            (tipoCardAleatoria) y la inyecta en uno de estos contenedores. -->
       <section class="col-lg-4">
-        <div id="card-promo"></div>
+        <div id="card-promo"
+             data-loader="aside"
+             data-loader-msg="Preparando tu experiencia…"></div>
         <div id="card-recicla"></div>
       </section>
 
@@ -71,6 +78,7 @@
   <!-- Scripts -->
   <script src="../../js/bootstrap.bundle.min.js"></script>
   <script src="../../js/ui.js"></script>
+  <script src="../../componentes/loader/loader.js"></script>
 
   <!-- Componente de favoritos (template strings) -->
   <script src="../../componentes/favoritos/item-favoritos/item-favoritos.js"></script>

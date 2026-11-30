@@ -13,6 +13,7 @@
 
   <link rel="stylesheet" href="../../css/main.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../componentes/loader/loader.css">
   <link rel="stylesheet" href="../../componentes/carrito/item-carrito/item-carrito.css">
   <link rel="stylesheet" href="../../componentes/carrito/resumen-compra/resumen-compra.css">
   <link rel="stylesheet" href="../../componentes/checkout-modal/checkout-modal.css">
@@ -46,7 +47,11 @@
 
         <!-- Lista de artículos del carrito.
              Se llena con template strings desde componentes/carrito/item-carrito. -->
-        <div id="cart-items-container" class="d-flex flex-column gap-3 cart-items-container"></div>
+        <div id="cart-items-container"
+             class="d-flex flex-column gap-3 cart-items-container"
+             data-loader="lista"
+             data-loader-count="3"
+             data-loader-msg="Preparando tu carrito…"></div>
 
         <!-- Productos recomendados (posición original). Solo se ve en desktop (≥992px).
              Se llena desde componentes/productos-recomendados. -->
@@ -58,10 +63,14 @@
       <section class="col-lg-4">
 
         <!-- Resumen de la compra. Se llena desde componentes/carrito/resumen-compra. -->
-        <div id="resumen-compra"></div>
+        <div id="resumen-compra"
+             data-loader="resumen"
+             data-loader-msg="Calculando tu resumen…"></div>
 
         <!-- Promo Card. Se llena desde componentes/carrito/card-promo. -->
-        <div id="card-promo"></div>
+        <div id="card-promo"
+             data-loader="aside"
+             data-loader-msg="Preparando tu experiencia…"></div>
 
         <!-- Card Recicla. Se llena desde componentes/carrito/card-promo/card-recicla.js. -->
         <div id="card-recicla"></div>
@@ -84,6 +93,7 @@
   <!-- Scripts -->
   <script src="../../js/bootstrap.bundle.min.js"></script>
   <script src="../../js/ui.js"></script>
+  <script src="../../componentes/loader/loader.js"></script>
 
   <!-- Componentes del carrito (template strings) -->
   <script src="../../componentes/carrito/item-carrito/item-carrito.js"></script>

@@ -17,6 +17,11 @@ function renderFavoritos() {
         setTimeout(() => item.classList.remove("fade-in"), 500);
       });
     }
+
+    // El contenido ya está pintado: retiramos el esqueleto de carga.
+    if (window.LuminaLoader && typeof window.LuminaLoader.ocultar === "function") {
+      window.LuminaLoader.ocultar(contenedorItems);
+    }
   }
 }
 

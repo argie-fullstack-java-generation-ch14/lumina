@@ -300,6 +300,13 @@ function renderCarrito() {
   if (typeof setCartCount === "function") {
     setCartCount(totales.cantidad);
   }
+
+  // El contenido ya está pintado: retiramos los esqueletos de carga.
+  if (window.LuminaLoader && typeof window.LuminaLoader.ocultar === "function") {
+    window.LuminaLoader.ocultar(contenedorItems);
+    window.LuminaLoader.ocultar(contenedorResumen);
+    window.LuminaLoader.ocultar(contenedorPromo);
+  }
 }
 
 // Carrito vacío
