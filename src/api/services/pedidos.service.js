@@ -6,12 +6,16 @@
 import { apiPost, apiGet, apiPut } from "../client.js";
 import { endpoints } from "../endpoints.js";
 
+function getToken() {
+    return localStorage.getItem("token") || undefined;
+}
+
 /**
  * Crea un nuevo pedido.
  * POST /api/pedidos
  */
 export async function crearPedido(data) {
-  return apiPost(endpoints.pedidos.all, data);
+  return apiPost(endpoints.pedidos.all, data, getToken());
 }
 
 /**
@@ -19,7 +23,7 @@ export async function crearPedido(data) {
  * GET /api/pedidos?usuarioId={usuarioId}
  */
 export async function listarPedidosPorUsuario(usuarioId) {
-  return apiGet(endpoints.pedidos.byUsuario(usuarioId));
+  return apiGet(endpoints.pedidos.byUsuario(usuarioId), getToken());
 }
 
 /**
@@ -27,7 +31,7 @@ export async function listarPedidosPorUsuario(usuarioId) {
  * PUT /api/pedidos/{id}/estado
  */
 export async function actualizarEstado(id, estado) {
-  return apiPut(endpoints.pedidos.updateStatus(id), { status: estado });
+  return apiPut(endpoints.pedidos.updateStatus(id), { status: estado }, getToken());
 }
 
 export default {
