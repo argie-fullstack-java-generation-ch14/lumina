@@ -176,6 +176,8 @@ window.renderPedidos = async function renderPedidos() {
 			: [];
 		const todos = [...pedidosGuardados, ...pedidosJsonNormalizados];
 
+		console.log("Pedidos admin/panel:", todos);
+
 		// Asegurar que window.productos esté cargado para poder mostrar las imágenes
 		await esperarProductos();
 

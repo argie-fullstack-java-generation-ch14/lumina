@@ -108,6 +108,7 @@ function obtenerPedidosGuardados() {
 
 function renderPedidosConDatos(todos) {
   const lista = document.getElementById("accordionPedidos");
+  const vacio = document.getElementById("pedidos-vacio");
   if (!lista) {
     console.error("No se encontró #accordionPedidos en el DOM.");
     return;
@@ -122,8 +123,19 @@ function renderPedidosConDatos(todos) {
         </div>
       </div>
     `;
+    if (vacio) vacio.hidden = true;
     return;
   }
+
+  if (!todos || todos.length === 0) {
+    lista.innerHTML = "";
+    lista.hidden = true;
+    if (vacio) vacio.hidden = false;
+    return;
+  }
+
+  lista.hidden = false;
+  if (vacio) vacio.hidden = true;
 
   lista.innerHTML = todos
     .map((pedido, indice) => crearItemPedido({
@@ -166,9 +178,13 @@ window.renderPedidos = async function renderPedidos() {
     // Los pedidos realizados por el usuario van primero (los más recientes arriba).
     const todos = [...pedidosGuardados, ...pedidosJsonNormalizados];
 
+    console.log("Pedidos tienda/mi-cuenta:", todos);
+
     renderPedidosConDatos(todos);
   } catch (error) {
     console.error("Error al renderizar los pedidos:", error);
+    const vacio = document.getElementById("pedidos-vacio");
+    if (vacio) vacio.hidden = true;
     lista.innerHTML = `
       <div class="col-12">
         <div class="alert alert-warning" role="alert">
