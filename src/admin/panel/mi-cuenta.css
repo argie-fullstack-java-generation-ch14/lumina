@@ -20,6 +20,7 @@ body:has(#panel-tabs) {
 #panel-tabs .nav-link {
   color: var(--celeste-apagado);
   background-color: transparent;
+  font-family: var(--fuente-texto, "Montserrat", system-ui, sans-serif);
 }
 
 #panel-tabs .nav-link.active {

@@ -20,6 +20,7 @@ body:has(#v-pills-tab) {
 #v-pills-tab .nav-link {
   color: var(--celeste-apagado);
   background-color: transparent;
+  font-family: var(--fuente-texto, "Montserrat", system-ui, sans-serif);
 }
 
 #v-pills-tab .nav-link.active {
